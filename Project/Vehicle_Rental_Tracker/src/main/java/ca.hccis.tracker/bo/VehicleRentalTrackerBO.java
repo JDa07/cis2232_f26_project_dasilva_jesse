@@ -22,22 +22,13 @@ public class VehicleRentalTrackerBO {
             return 0.0;
         }
 
-        switch (data.getVehicleType().toLowerCase()) {
-            case "car":
-                costOfVehicle = CAR_PRICE;
-                break;
-            case "truck":
-                costOfVehicle = TRUCK_PRICE;
-                break;
-            case "electric":
-                costOfVehicle = ELECTRIC_PRICE;
-                break;
-            case "van":
-                costOfVehicle = VAN_PRICE;
-                break;
-            default:
-                costOfVehicle = 0;
-        }
+        costOfVehicle = switch (data.getVehicleType().toLowerCase()) {
+            case "car" -> CAR_PRICE;
+            case "truck" -> TRUCK_PRICE;
+            case "electric" -> ELECTRIC_PRICE;
+            case "van" -> VAN_PRICE;
+            default -> 0;
+        };
         double total = (costOfVehicle * data.getRentalTimeDays()) * TAX_RATE;
         data.setSaleTotal(total);
         return total;

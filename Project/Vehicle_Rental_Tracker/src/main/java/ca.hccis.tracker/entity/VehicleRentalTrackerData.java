@@ -3,7 +3,6 @@ package ca.hccis.tracker.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -155,8 +154,7 @@ public class VehicleRentalTrackerData {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof VehicleRentalTrackerData)) return false;
-        VehicleRentalTrackerData that = (VehicleRentalTrackerData) o;
+        if (!(o instanceof VehicleRentalTrackerData that)) return false;
         return Objects.equals(getSaleID(), that.getSaleID());
     }
 
