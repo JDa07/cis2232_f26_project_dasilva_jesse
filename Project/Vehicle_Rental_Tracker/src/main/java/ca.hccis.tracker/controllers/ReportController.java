@@ -1,21 +1,19 @@
 package ca.hccis.tracker.controllers;
 
 import ca.hccis.tracker.bo.VehicleRentalTrackerBO;
-import ca.hccis.tracker.dao.VehicleRentalTrackerDAO;
 import ca.hccis.tracker.entity.ReportTracker;
 import ca.hccis.tracker.entity.VehicleRentalTrackerData;
+import ca.hccis.tracker.repositories.RentalRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.Mapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import jakarta.servlet.http.HttpSession;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 /**
@@ -31,6 +29,13 @@ public class ReportController {
 
     public static final Logger logger = LoggerFactory.getLogger(ReportController.class);
 
+    // CHANGED: repository injected so the rental information page can load all rentals
+    private final RentalRepository repository;
+
+    public ReportController(RentalRepository repository) {
+        this.repository = repository;
+    }
+
     /**
      * Send the user to list of reports view
      *
@@ -44,7 +49,7 @@ public class ReportController {
     @RequestMapping("")
     public String home(Model model, HttpSession session) {
         logger.info("Running the reports controller base method");
-        return "report/list";
+        return "report/reportTrackerRental";
     }
 
     /**
@@ -64,7 +69,8 @@ public class ReportController {
     }
 
     /**
-     * Method to Send user to vehicle rental information report
+     * Method to send user to vehicle rental information page.
+     * CHANGED: now loads every rental so the page can list them with CRUD links.
      *
      * @param model
      * @return view for list
@@ -75,7 +81,7 @@ public class ReportController {
     @RequestMapping("/tracker/rental")
     public String reportTrackerRental(Model model) {
         logger.info("Running the reports controller rental info method");
-        model.addAttribute("reportInput", new ReportTracker());
+        model.addAttribute("rentals", repository.findAll());
         return "report/reportTrackerRental";
     }
 

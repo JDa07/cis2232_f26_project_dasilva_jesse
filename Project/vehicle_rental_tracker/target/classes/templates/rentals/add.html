@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:include="fragments/head :: headerFragment">
+    <title id="pageTitle">Rental</title>
+</head>
+<body>
+<!--/*@thymesVar id="rental" type="ca.hccis.tracker.entity.VehicleRentalTrackerData"*/-->
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+
+<div class="container">
+    <h2 class="title is-2" th:text="${rental.saleID == null} ? 'Add rental' : 'Edit rental'">Rental</h2>
+
+    <!-- Same form is used for add and edit. The hidden saleID is what makes an edit UPDATE instead of INSERT. -->
+    <form th:action="@{/vehiclerentaltracker/submit}" th:object="${rental}" method="post">
+        <input type="hidden" th:field="*{saleID}">
+
+        <div class="field">
+            <label class="label" for="rentDate">Rental date</label>
+            <input class="input" type="date" id="rentDate" th:field="*{rentDate}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('rentDate')}" th:errors="*{rentDate}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="custFName">First name</label>
+            <input class="input" type="text" id="custFName" th:field="*{custFName}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('custFName')}" th:errors="*{custFName}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="custLName">Last name</label>
+            <input class="input" type="text" id="custLName" th:field="*{custLName}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('custLName')}" th:errors="*{custLName}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="custAddress">Address</label>
+            <input class="input" type="text" id="custAddress" th:field="*{custAddress}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('custAddress')}" th:errors="*{custAddress}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="vehicleType">Vehicle type</label>
+            <div class="select">
+                <select id="vehicleType" th:field="*{vehicleType}">
+                    <option value="">-- Select --</option>
+                    <option th:each="t : ${vehicleTypes}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+            <p class="help is-danger" th:if="${#fields.hasErrors('vehicleType')}" th:errors="*{vehicleType}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="vehicleColour">Vehicle colour</label>
+            <input class="input" type="text" id="vehicleColour" th:field="*{vehicleColour}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('vehicleColour')}" th:errors="*{vehicleColour}"></p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="rentalTimeDays">Rental days</label>
+            <input class="input" type="number" min="1" id="rentalTimeDays" th:field="*{rentalTimeDays}">
+            <p class="help is-danger" th:if="${#fields.hasErrors('rentalTimeDays')}" th:errors="*{rentalTimeDays}"></p>
+        </div>
+
+        <div class="field is-grouped">
+            <button class="button is-link" type="submit">Save</button>
+            <a class="button is-light" th:href="@{/vehiclerentaltracker}">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

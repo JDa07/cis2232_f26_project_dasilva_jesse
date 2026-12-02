@@ -10,11 +10,13 @@
 <div class="container">
     <div class="table-title">
         <h2 class="title is-2">Rentals</h2>
-        <a class="button is-link" th:href="@{/vehiclerentaltracker/add}">Add rental</a>
+        <!-- CREATE -->
+        <a class="button is-link" th:href="@{/rentals/add}">Add rental</a>
     </div>
 
     <p th:if="${#lists.isEmpty(rentals)}">No rentals yet.</p>
 
+    <!-- READ -->
     <table class="tableStyles" th:unless="${#lists.isEmpty(rentals)}">
         <thead>
         <tr>
@@ -42,7 +44,10 @@
             <td th:text="${rental.rentalTimeDays}"></td>
             <td th:text="${#numbers.formatDecimal(rental.saleTotal, 1, 2)}"></td>
             <td>
+                <!-- UPDATE: matches @RequestMapping("/vehiclerentaltracker/edit") in BaseController -->
                 <a class="button is-small is-light" th:href="@{/vehiclerentaltracker/edit(id=${rental.saleID})}">Edit</a>
+
+                <!-- DELETE: POST, so it must be a form -->
                 <form th:action="@{/vehiclerentaltracker/delete}" method="post" style="display: inline;">
                     <input type="hidden" name="id" th:value="${rental.saleID}">
                     <input class="button is-small is-link" type="submit" value="Delete"

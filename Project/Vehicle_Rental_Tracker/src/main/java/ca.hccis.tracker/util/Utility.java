@@ -1,4 +1,4 @@
-package ca.hccis.squash.util;
+package ca.hccis.tracker.util;
 
 import java.security.*;
 import java.math.*;

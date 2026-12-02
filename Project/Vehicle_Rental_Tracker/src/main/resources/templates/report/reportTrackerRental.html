@@ -4,14 +4,76 @@
     <title id="pageTitle">Rental Information</title>
 </head>
 <body>
+<!--/*@thymesVar id="rentals" type="java.util.List<ca.hccis.tracker.entity.VehicleRentalTrackerData>"*/-->
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 
 <div class="container">
     <h2 class="title is-2">Rental Information</h2>
 
-    <!-- TODO: add the input form here once the /tracker/rental/submit handler exists -->
-    <p>This report is not built yet.</p>
+    <p th:if="${#lists.isEmpty(rentals)}">No rentals to display.</p>
+
+    <div th:unless="${#lists.isEmpty(rentals)}" style="width:800px; max-width:100%; height:400px;">
+        <canvas id="rentalChart"></canvas>
+    </div>
 </div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const rentalData = /*[[${rentals}]]*/ [];
+    const rentals = rentalData || [];
+    /*]]>*/
+
+    const chartCanvas = document.getElementById('rentalChart');
+
+    // The canvas only exists when there is at least one rental
+    if (chartCanvas) {
+        // One bar group per rental, labelled with the customer's name and the rental date
+        const labels = rentals.map(item => item.custFName + ' ' + item.custLName + ' (' + item.rentDate + ')');
+        const rentalDays = rentals.map(item => item.rentalTimeDays);
+        const saleTotals = rentals.map(item => item.saleTotal);
+
+        // Chart.js is already loaded by fragments/head
+        new Chart(chartCanvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Rental Days',
+                        data: rentalDays,
+                        backgroundColor: '#b6042a',
+                        yAxisID: 'yDays'
+                    },
+                    {
+                        label: 'Sale Total ($)',
+                        data: saleTotals,
+                        backgroundColor: '#7d0420',
+                        yAxisID: 'yTotal'
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    // days and dollars are on very different scales, so each gets its own axis
+                    yDays: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Days' }
+                    },
+                    yTotal: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Sale Total ($)' },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+    }
+</script>
 
 <footer th:replace="fragments/footer :: footer"></footer>
 </body>

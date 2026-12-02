@@ -49,11 +49,11 @@ public class BaseController {
     /**
      * List all rentals
      */
-    @RequestMapping("/vehiclerentaltracker")
+    @RequestMapping({"/vehiclerentaltracker", "/vehiclerentaltracker/list"})
     public String list(Model model){
         logger.info("Listing all rentals");
         model.addAttribute("rentals", repository.findAll());
-        return "vehiclerentaltracker/list";
+        return "rentals/list";
     }
 
     /**
@@ -62,14 +62,15 @@ public class BaseController {
     @RequestMapping("/vehiclerentaltracker/add")
     public String add(Model model){
         model.addAttribute("rental",  new VehicleRentalTrackerData());
-        return "vehiclerentaltracker/add";
+        return "rentals/add";
 
     }
 
     /**
      * Show form filled in with an existing rental
+     * (CHANGED: mapping was /vehiclerentaltrackerdata/edit, now matches list.html)
      */
-    @RequestMapping("/vehiclerentaltrackerdata/edit")
+    @RequestMapping("/vehiclerentaltracker/edit")
     public String edit(Model model, @RequestParam("id") int id){
         Optional<VehicleRentalTrackerData> rental = repository.findById(id);
 
@@ -79,7 +80,7 @@ public class BaseController {
         }
 
         model.addAttribute("rental",  rental.get());
-        return "vehiclerentaltracker/add";
+        return "rentals/add";
     }
 
     /**
@@ -89,7 +90,7 @@ public class BaseController {
     public String submit(@Valid @ModelAttribute("rental") VehicleRentalTrackerData rental, BindingResult result){
 
         if (result.hasErrors()){
-            return "vehiclerentaltracker/add";
+            return "rentals/add";
         }
 
         VehicleRentalTrackerBO.calculateSaleTotal(rental);
