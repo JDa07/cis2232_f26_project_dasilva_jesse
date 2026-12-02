@@ -6,6 +6,7 @@ import ca.hccis.tracker.entity.VehicleRentalTrackerData;
 import ca.hccis.tracker.repositories.RentalRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -81,7 +82,7 @@ public class ReportController {
     @RequestMapping("/tracker/rental")
     public String reportTrackerRental(Model model) {
         logger.info("Running the reports controller rental info method");
-        model.addAttribute("rentals", repository.findAll());
+        model.addAttribute("rentals", repository.findAll(Sort.by(Sort.Direction.DESC, "saleTotal")));
         return "report/reportTrackerRental";
     }
 
