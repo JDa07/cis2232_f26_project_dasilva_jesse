@@ -10,7 +10,7 @@ public class SecurityHelper {
 
     private static final Set<String> ALLOWED_EMAILS = Set.of(
         "bj.maclean@gmail.com",
-        "developer@gmail.com"
+        "jessedasilva2007@gmail.com"
     );
 
     public boolean hasAllowedEmail(Jwt jwt) {
