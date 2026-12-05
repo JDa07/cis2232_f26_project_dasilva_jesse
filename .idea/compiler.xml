@@ -6,8 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="cis1232_A1_DaSilva_Jesse" />
+        <module name="test_client_which_calls_rest (1)" />
         <module name="vehicle_rental_tracker" />
+        <module name="cis1232_A1_DaSilva_Jesse" />
+        <module name="test_client_which_calls_rest" />
       </profile>
     </annotationProcessing>
   </component>

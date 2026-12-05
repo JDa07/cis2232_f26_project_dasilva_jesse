@@ -1,0 +1,32 @@
+type VehicleRentalTrackerData {
+    saleID: Int
+    rentDate: String
+    custFName: String
+    custLName: String
+    custAddress: String
+    vehicleColour: String
+    vehicleType: String
+    rentalTimeDays: Int
+    saleTotal: Float
+}
+
+input VehicleRentalTrackerDataInput {
+    rentDate: String!
+    custFName: String!
+    custLName: String!
+    custAddress: String!
+    vehicleColour: String!
+    vehicleType: String!
+    rentalTimeDays: Int!
+}
+
+type Query {
+    rentals: [VehicleRentalTrackerData!]!
+    rentalById(saleID: Int!): VehicleRentalTrackerData
+}
+
+type Mutation {
+    createRental(input: VehicleRentalTrackerDataInput!): VehicleRentalTrackerData!
+    updateRental(saleID: Int!, input: VehicleRentalTrackerDataInput!): VehicleRentalTrackerData!
+    deleteRental(saleID: Int!): Boolean!
+}

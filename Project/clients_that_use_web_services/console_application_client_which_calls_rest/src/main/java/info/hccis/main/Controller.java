@@ -1,7 +1,7 @@
 package info.hccis.main;
 
 import com.google.gson.Gson;
-import info.hccis.model.jpa.SquashMatch;
+import info.hccis.model.jpa.VehicleRental;
 import info.hccis.student.util.CisUtility;
 import info.hccis.student.util.UtilityRest;
 import org.json.JSONArray;
@@ -17,31 +17,31 @@ public class Controller {
             + "D) Delete\n"
             + "X) eXit";
     final static Scanner input = new Scanner(System.in);
-    private static final String URL_STRING = "http://localhost:8081/api/SquashMatchService/v1/squashMatches";
+    private static final String URL_STRING = "http://localhost:8081/api/VehicleRentalTrackerService/v1/vehicleRentals";
 
     public static void main(String[] args) {
         boolean endProgram = false;
         do {
             System.out.println(MENU);
             String choice = input.nextLine();
-            SquashMatch squashMatch;
+            VehicleRental rental;
             String url;
             switch (choice.toUpperCase()) {
                 case "A":
-                    squashMatch = create();
+                    rental = create();
                     url = URL_STRING;
                     System.out.println("Url=" + url);
-                    SquashMatch squashMatchTemp = (SquashMatch) UtilityRest.addUsingRest(url, squashMatch);
-                    if (squashMatchTemp != null) {
-                        System.out.println("Added new entity:" + squashMatchTemp.toString());
+                    VehicleRental added = (VehicleRental) UtilityRest.addUsingRest(url, rental);
+                    if (added != null) {
+                        System.out.println("Added new entity:" + added.toString());
                     }
                     break;
                 case "U":
-                    squashMatch = update();
+                    rental = update();
                     url = URL_STRING;
                     System.out.println("Url="+url);
-                    squashMatch = UtilityRest.updateUsingRest(url+"/"+squashMatch.getId(), squashMatch);
-                    squashMatch.display();
+                    rental = UtilityRest.updateUsingRest(url+"/"+rental.getSaleID(), rental);
+                    rental.toString();
                     break;
                 case "D":
                     System.out.println("Enter id to delete");
@@ -66,39 +66,43 @@ public class Controller {
      * Create an object by passing asking user for input.
      *
      * @return object
-     * @author BJM
-     * @since 20261112
+     * @author Jesse Da Silva
+     * @since 2026-12-04
      */
-    public static SquashMatch create() {
-        SquashMatch squashMatch = new SquashMatch();
-        squashMatch.getInformation();
-        return squashMatch;
+    public static VehicleRental create() {
+        VehicleRental rental = new VehicleRental();
+        rental.getInformation();
+        return rental;
     }
 
     /**
      * Update an object by passing asking user for input.
      *
      * @return object
-     * @author BJM
-     * @since 20261116
+     * @author Jesse Da Silva
      */
-    public static SquashMatch update() {
-        System.out.println("Here are the matches");
-        HashMap<Integer, SquashMatch> map = view(true);
+    public static VehicleRental update() {
+        System.out.println("Here are the rentals");
+        HashMap<Integer, VehicleRental> map = view(true);
         int idToUpdate = CisUtility.getInputInt("Which id?");
 
-        SquashMatch squashMatch = map.get(idToUpdate);
-        squashMatch.getInformation();
-        return squashMatch;
+        VehicleRental rental = map.get(idToUpdate);
+        rental.getInformation();
+        return rental;
     }
 
-    public static HashMap<Integer,SquashMatch> view(boolean condensed) {
+    /**
+     * Get all rentals from service and display
+     * @param condensed
+     * @return map of rentals by sale id
+     */
+    public static HashMap<Integer,VehicleRental> view(boolean condensed) {
         String jsonReturned = UtilityRest.getJsonFromRest(URL_STRING);
         //**************************************************************
         //Based on the json string passed back, loop through each json
         //object which is a json string in an array of json strings.
         //*************************************************************
-        HashMap<Integer, SquashMatch> matchesMap = new HashMap<>();
+        HashMap<Integer, VehicleRental> rentalMap = new HashMap<>();
         if (jsonReturned != null && !jsonReturned.isEmpty()) {
             JSONArray jsonArray = new JSONArray(jsonReturned);
             //**************************************************************
@@ -108,15 +112,17 @@ public class Controller {
             Gson gson = new Gson();
             for (int currentIndex = 0; currentIndex < jsonArray.length(); currentIndex++) {
                 //System.out.println(jsonArray.getJSONObject(currentIndex).toString());
-                SquashMatch current = gson.fromJson(jsonArray.getJSONObject(currentIndex).toString(), SquashMatch.class);
-                matchesMap .put(current.getId(),current);
+                VehicleRental current = gson.fromJson(jsonArray.getJSONObject(currentIndex).toString(), VehicleRental.class);
+                rentalMap.put(current.getSaleID(),current);
                 if (condensed) {
-                    System.out.println(current.getId() + " " + current.getPlayer1Name() + " " + current.getPlayer2Name() + " on " + current.getCreatedDateTime());
+                    System.out.println(current.getSaleID() + " " + current.getCustFName() + " " + current.getCustLName() + " " + current.getVehicleType() + " on " + current.getRentDate());
                 } else {
                     System.out.println(current.toString());
                 }
             }
+        } else {
+            System.out.println("No rentals returned");
         }
-        return matchesMap;
+        return rentalMap;
     }
 }

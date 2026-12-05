@@ -1,7 +1,7 @@
 package info.hccis.student.util;
 
 import com.google.gson.Gson;
-import info.hccis.model.jpa.SquashMatch;
+import info.hccis.model.jpa.VehicleRental;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -138,7 +138,7 @@ public class UtilityRest {
      * @author BJM
      * @since 20161115
      */
-    public static SquashMatch updateUsingRest(String urlIn, SquashMatch squashMatch) {
+    public static VehicleRental updateUsingRest(String urlIn, VehicleRental rental) {
 
         Gson gson = new Gson();
         String temp = "";
@@ -146,8 +146,8 @@ public class UtilityRest {
         //************************************
         //convert the camper to a json string
         //************************************
-        temp = gson.toJson(squashMatch);
-        SquashMatch squashMatchReturned = null;
+        temp = gson.toJson(rental);
+        VehicleRental vehicleRentalReturned = null;
         //*********************************************
         // Access the rest web service
         //https://www.tutorialspoint.com/restful/restful_quick_guide.htm
@@ -185,8 +185,8 @@ public class UtilityRest {
                 while ((output = br.readLine()) != null) {
                     content += output;
                 }
-                squashMatchReturned = gson.fromJson(content, SquashMatch.class);
-                System.out.println("Success : Updated match (" + squashMatchReturned.getId() + ")\n");
+                vehicleRentalReturned = gson.fromJson(content, VehicleRental.class);
+                System.out.println("Success : Updated match (" + vehicleRentalReturned.getSaleID() + ")\n");
             }
             conn.disconnect();
         } catch (MalformedURLException e) {
@@ -194,7 +194,7 @@ public class UtilityRest {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return squashMatchReturned;
+        return vehicleRentalReturned;
     }
 
     /**

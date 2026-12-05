@@ -6,6 +6,8 @@
       <list>
         <option value="$PROJECT_DIR$/Assignments/cis2232_Assignment1_DaSilva_Jesse/VehicleRentalTracker/pom.xml" />
         <option value="$PROJECT_DIR$/Project/vehicle_rental_tracker/pom.xml" />
+        <option value="$PROJECT_DIR$/Project/clients_that_use_web_services/console_application_client_which_calls_rest/pom.xml" />
+        <option value="$PROJECT_DIR$/Project/clients_that_use_web_services/console_app_that_calls_generic_post/pom.xml" />
       </list>
     </option>
   </component>
