@@ -17,7 +17,8 @@ public class Controller {
             + "D) Delete\n"
             + "X) eXit";
     final static Scanner input = new Scanner(System.in);
-    private static final String URL_STRING = "http://localhost:8081/api/VehicleRentalTrackerService/v1/vehicleRentals";
+
+    private static final String URL_STRING = "http://localhost:8080/api/VehicleRentalTrackerService/v1/vehicleRentals";
 
     public static void main(String[] args) {
         boolean endProgram = false;
@@ -38,16 +39,20 @@ public class Controller {
                     break;
                 case "U":
                     rental = update();
+                    if (rental == null){
+                        break;
+                    }
                     url = URL_STRING;
-                    System.out.println("Url="+url);
-                    rental = UtilityRest.updateUsingRest(url+"/"+rental.getSaleID(), rental);
-                    rental.toString();
+                    System.out.println("Url=" + url);
+                    rental = UtilityRest.updateUsingRest(url + "/" + rental.getSaleID(), rental);
+                    if (rental != null) {
+                        System.out.println(rental);
+                    } else {
+                        System.out.println("The rental was not updated");
+                    }
                     break;
                 case "D":
-                    System.out.println("Enter id to delete");
-                    Scanner input = new Scanner(System.in);
-                    int id = input.nextInt();
-                    input.nextLine();  //burn
+                    int id = CisUtility.getInputInt("Enter id to delete");
                     UtilityRest.deleteUsingRest(URL_STRING, id);
                     break;
                 case "V":
@@ -87,6 +92,10 @@ public class Controller {
         int idToUpdate = CisUtility.getInputInt("Which id?");
 
         VehicleRental rental = map.get(idToUpdate);
+        if (rental == null) {
+            System.out.println(("No rental found with id " + idToUpdate));
+            return null;
+        }
         rental.getInformation();
         return rental;
     }
@@ -111,7 +120,6 @@ public class Controller {
             System.out.println("Here are the rows");
             Gson gson = new Gson();
             for (int currentIndex = 0; currentIndex < jsonArray.length(); currentIndex++) {
-                //System.out.println(jsonArray.getJSONObject(currentIndex).toString());
                 VehicleRental current = gson.fromJson(jsonArray.getJSONObject(currentIndex).toString(), VehicleRental.class);
                 rentalMap.put(current.getSaleID(),current);
                 if (condensed) {

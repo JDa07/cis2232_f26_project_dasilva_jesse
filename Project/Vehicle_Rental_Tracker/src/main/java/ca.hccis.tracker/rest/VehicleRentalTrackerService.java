@@ -69,7 +69,7 @@ public class VehicleRentalTrackerService {
 
         return repo.findById(saleID)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.noContent().build());
+                .orElse(ResponseEntity.notFound().build());
     }
 
     /**
@@ -121,7 +121,7 @@ public class VehicleRentalTrackerService {
      *
      * @return HTTP 200,
      * 400 if invalid,
-     * 401 if it does not exist
+     * 404 if it does not exist
      */
     @PutMapping("/{saleID}")
     public ResponseEntity<VehicleRentalTrackerData> update(

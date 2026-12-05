@@ -21,7 +21,7 @@ public class VehicleRental {
     private double saleTotal;
 
     public VehicleRental() {
-        this.rentDate = CisUtility.getCurrentDate("yyyy/MM/dd");
+        this.rentDate = CisUtility.getCurrentDate("yyyy-MM-dd");
         this.rentalTimeDays = 0;
         this.saleTotal = 0;
     }
@@ -32,13 +32,13 @@ public class VehicleRental {
     public void getInformation() {
         String date;
         do {
-            date = CisUtility.getInputString("Enter rental date (yyyy/MM/dd), leave blank to set date for today:");
+            date = CisUtility.getInputString("Enter rental date (yyyy-MM-dd), leave blank to set date for today:");
             if (date == null || date.isEmpty()) {
-                date = CisUtility.getCurrentDate("yyyy/MM/dd");
+                date = CisUtility.getCurrentDate("yyyy-MM-dd");
             }
             date = date.trim();
             if (!date.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                System.out.println("Date must be in yyyy/MM/dd format");
+                System.out.println("Date must be in yyyy-MM-dd format");
                 date = null;
             }
         } while (date == null);
@@ -81,10 +81,10 @@ public class VehicleRental {
         do {
             value = CisUtility.getInputString(prompt);
             value = (value == null) ? "" : value.trim();
-            if (value.isEmpty()) {
+            if (value.isEmpty() || value.length() > 50) {
                 System.out.println("This field is required, please enter a valid value");
             }
-        } while (value == null);
+        } while (value.isEmpty() || value.length() > 50);
         return value;
     }
 

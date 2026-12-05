@@ -13,6 +13,12 @@ import org.springframework.stereotype.Controller;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * GraphQL access to vehicle rental data
+ *
+ * @author Jesse Da Silva
+ * @since 2026-12-04
+ */
 @Controller
 public class VehicleRentalTrackerGraphQLController {
 
@@ -35,19 +41,37 @@ public class VehicleRentalTrackerGraphQLController {
     }
 
     @QueryMapping
-    public List<VehicleRentalTrackerData> allRentals(){
+    public List<VehicleRentalTrackerData> rentals() {
         return repo.findAll();
     }
 
     @QueryMapping
-    public VehicleRentalTrackerData rentalById(@Argument Integer saleID){
+    public VehicleRentalTrackerData rentalById(@Argument Integer saleID) {
         return repo.findById(saleID).orElse(null);
     }
 
     @MutationMapping
-    public VehicleRentalTrackerData addRental(@Argument RentalInput input){
+    public VehicleRentalTrackerData createRental(@Argument RentalInput input) {
+        return validateAndSave(new VehicleRentalTrackerData(), input);
+    }
 
-        VehicleRentalTrackerData rental = new VehicleRentalTrackerData();
+    @MutationMapping
+    public VehicleRentalTrackerData updateRental(@Argument Integer saleID, @Argument RentalInput input) {
+        VehicleRentalTrackerData rental = repo.findById(saleID)
+                .orElseThrow(() -> new IllegalArgumentException("Rental" + saleID + " not found."));
+        return validateAndSave(rental, input);
+    }
+
+    @MutationMapping
+    public boolean deleteRental(@Argument Integer saleID) {
+        if (!repo.existsById(saleID)) {
+            return false;
+        }
+        repo.deleteById(saleID);
+        return true;
+    }
+
+    private VehicleRentalTrackerData validateAndSave(VehicleRentalTrackerData rental, RentalInput input) {
         rental.setRentDate(input.rentDate);
         rental.setCustFName(input.custFName);
         rental.setCustLName(input.custLName);
@@ -67,5 +91,6 @@ public class VehicleRentalTrackerGraphQLController {
         VehicleRentalTrackerBO.calculateSaleTotal(rental);
         return repo.save(rental);
     }
+
 
 }

@@ -30,6 +30,7 @@ public class VehicleRentalTrackerBO {
             default -> 0;
         };
         double total = (costOfVehicle * data.getRentalTimeDays()) * TAX_RATE;
+        total = Math.round(total * 100.0) / 100.0;
         data.setSaleTotal(total);
         return total;
     }
