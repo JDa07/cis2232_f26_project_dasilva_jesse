@@ -64,6 +64,14 @@ public class VehicleLookupController {
             List<NhtsaModel> models = lookupService.getModelsForMakeYear(make.trim(), year);
             logger.info("Lookup {} {} returned {} models", make, year, models.size());
 
+            //print to console
+            for (NhtsaModel m : models) {
+                System.out.println("Make ID: " + m.getMakeId()
+                        + " | Make: " + m.getMakeName()
+                        + " | Model ID: " + m.getModelId()
+                        + " | Model: " + m.getModelName());
+            }
+
             if(models.isEmpty()) {
                 model.addAttribute("message", "No models found for " + make.trim() + " in " + year + "." );
             }

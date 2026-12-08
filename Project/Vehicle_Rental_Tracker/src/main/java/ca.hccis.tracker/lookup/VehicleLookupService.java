@@ -39,6 +39,7 @@ public class VehicleLookupService {
                 .buildAndExpand(make, year)
                 .encode()
                 .toUri();
+        System.out.println("Calling web service: " + uri);
         NhtsaModelResponse response = restTemplate.getForObject(uri, NhtsaModelResponse.class);
 
         if (response == null || response.getResults() == null){
