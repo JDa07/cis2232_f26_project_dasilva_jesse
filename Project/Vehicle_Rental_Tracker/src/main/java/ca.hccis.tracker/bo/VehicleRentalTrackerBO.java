@@ -30,7 +30,7 @@ public class VehicleRentalTrackerBO {
             default -> 0;
         };
         double total = (costOfVehicle * data.getRentalTimeDays()) * TAX_RATE;
-        total = Math.round(total * 100.0) / 100.0;
+        total = Math.round(total * 100.0) / 100.0;   // round to 2 decimal places
         data.setSaleTotal(total);
         return total;
     }
@@ -45,7 +45,26 @@ public class VehicleRentalTrackerBO {
     public ArrayList<VehicleRentalTrackerData> processSelectAllByCustomerName (String firstName, String lastName) {
 
         VehicleRentalTrackerDAO dao = new VehicleRentalTrackerDAO();
-        ArrayList<VehicleRentalTrackerData> rentals = dao.selectAllByCustomerName(firstName, lastName); //Method needs to be created
+        ArrayList<VehicleRentalTrackerData> rentals = dao.selectAllByCustomerName(firstName, lastName);
+
+        //Write report to file
+        CisUtilityFile.writeReportToFile("customerNameReport", rentals);
+        return rentals;
+    }
+
+    /**
+     * Search rentals by any combination of first name, last name (each matches from the start)
+     * and vehicle type, then write the data to file.
+     *
+     * @param firstName   start of the customer first name, or blank to ignore
+     * @param lastName    start of the customer last name, or blank to ignore
+     * @param vehicleType Car, Truck, Electric or Van, or blank for any type
+     * @return list of matching rentals
+     */
+    public ArrayList<VehicleRentalTrackerData> processSelectByCriteria(String firstName, String lastName, String vehicleType) {
+
+        VehicleRentalTrackerDAO dao = new VehicleRentalTrackerDAO();
+        ArrayList<VehicleRentalTrackerData> rentals = dao.selectAllByCriteria(firstName, lastName, vehicleType);
 
         //Write report to file
         CisUtilityFile.writeReportToFile("customerNameReport", rentals);

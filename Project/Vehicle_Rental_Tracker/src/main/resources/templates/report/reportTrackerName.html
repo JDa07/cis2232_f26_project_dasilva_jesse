@@ -1,60 +1,88 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:include="fragments/head :: headerFragment">
-    <title id="pageTitle">Rentals by Customer Name</title>
+    <title id="pageTitle">Search Rentals</title>
 </head>
 <body>
 <!--/*@thymesVar id="reportInput" type="ca.hccis.tracker.entity.ReportTracker"*/-->
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 
 <div class="container">
-    <h2 class="title is-2">Rentals by Customer Name</h2>
+    <h2 class="title is-2">Search Rentals by Customer Name or Vehicle Type</h2>
+    <p>Fill in any of the boxes, or all of them. Names match from the start, so typing
+        just <strong>B</strong> finds every name that begins with B. Leave everything empty
+        and choose Search to see all rentals.</p>
 
-    <form th:action="@{/report/tracker/name/submit}" th:object="${reportInput}" method="post">
-        <div class="field is-grouped">
+    <form th:action="@{/report/tracker/name/submit}" th:object="${reportInput}" method="post"
+          style="margin-top: 1rem;">
+        <div class="field is-grouped is-align-items-flex-end">
             <div class="control">
-                <input class="input" type="text" th:field="*{fName}" placeholder="First name" aria-label="First name" required>
+                <label class="label" for="fName">First name</label>
+                <input class="input" type="text" id="fName" th:field="*{fName}"
+                       placeholder="e.g. B or Bob" maxlength="50">
             </div>
             <div class="control">
-                <input class="input" type="text" th:field="*{lName}" placeholder="Last name" aria-label="Last name" required>
+                <label class="label" for="lName">Last name</label>
+                <input class="input" type="text" id="lName" th:field="*{lName}"
+                       placeholder="e.g. S or Smith" maxlength="50">
             </div>
             <div class="control">
-                <input class="button is-link" type="submit" value="Run report">
+                <label class="label" for="vehicleType">Vehicle type</label>
+                <div class="select">
+                    <select id="vehicleType" th:field="*{vehicleType}">
+                        <option value="">Any type</option>
+                        <option value="Car">Car</option>
+                        <option value="Truck">Truck</option>
+                        <option value="Electric">Electric</option>
+                        <option value="Van">Van</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control">
+                <input class="button is-link" type="submit" value="Search">
+            </div>
+            <div class="control">
+                <a class="button is-light" th:href="@{/report/tracker/name}">Clear</a>
             </div>
         </div>
     </form>
 
     <p class="error" th:if="${message}" th:text="${message}"></p>
 
-    <table class="tableStyles" style="margin-top: 1.5rem;"
-           th:if="${reportInput.vehicleRentalTrackerData != null and !reportInput.vehicleRentalTrackerData.isEmpty()}">
-        <thead>
-        <tr>
-            <th>Sale ID</th>
-            <th>Date</th>
-            <th>First name</th>
-            <th>Last name</th>
-            <th>Address</th>
-            <th>Vehicle</th>
-            <th>Colour</th>
-            <th>Days</th>
-            <th>Total</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="rental : ${reportInput.vehicleRentalTrackerData}">
-            <td th:text="${rental.saleID}"></td>
-            <td th:text="${rental.rentDate}"></td>
-            <td th:text="${rental.custFName}"></td>
-            <td th:text="${rental.custLName}"></td>
-            <td th:text="${rental.custAddress}"></td>
-            <td th:text="${rental.vehicleType}"></td>
-            <td th:text="${rental.vehicleColour}"></td>
-            <td th:text="${rental.rentalTimeDays}"></td>
-            <td th:text="${#numbers.formatDecimal(rental.saleTotal, 1, 2)}"></td>
-        </tr>
-        </tbody>
-    </table>
+    <div th:if="${reportInput.vehicleRentalTrackerData != null and !reportInput.vehicleRentalTrackerData.isEmpty()}">
+        <p style="margin-top: 1.5rem;">
+            <strong th:text="${#lists.size(reportInput.vehicleRentalTrackerData)}"></strong> rental(s) found
+        </p>
+
+        <table class="tableStyles" style="margin-top: 0.5rem;">
+            <thead>
+            <tr>
+                <th>Sale ID</th>
+                <th>Date</th>
+                <th>First name</th>
+                <th>Last name</th>
+                <th>Address</th>
+                <th>Vehicle</th>
+                <th>Colour</th>
+                <th>Days</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="rental : ${reportInput.vehicleRentalTrackerData}">
+                <td th:text="${rental.saleID}"></td>
+                <td th:text="${rental.rentDate}"></td>
+                <td th:text="${rental.custFName}"></td>
+                <td th:text="${rental.custLName}"></td>
+                <td th:text="${rental.custAddress}"></td>
+                <td th:text="${rental.vehicleType}"></td>
+                <td th:text="${rental.vehicleColour}"></td>
+                <td th:text="${rental.rentalTimeDays}"></td>
+                <td th:text="${#numbers.formatDecimal(rental.saleTotal, 1, 2)}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <footer th:replace="fragments/footer :: footer"></footer>

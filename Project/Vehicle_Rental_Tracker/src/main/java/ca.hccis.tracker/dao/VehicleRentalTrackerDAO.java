@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -61,7 +62,7 @@ public class VehicleRentalTrackerDAO {
     }
 
     /**
-     * Select all by customer first name and last name
+     * Select all by customer first name and last name (exact match)
      *
      * @param firstName customer first name
      * @param lastName  customer last name
@@ -81,12 +82,69 @@ public class VehicleRentalTrackerDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 rentals = loadList(rs);
+            }
+        } catch (SQLException e) {
+            logger.error("Error selecting rentals by customer name", e);
         }
-    } catch(SQLException e) {
-        logger.error("Error selecting rentals by customer name", e);
+        return rentals;
     }
-    return rentals;
-}
+
+    /**
+     * Search rentals by any combination of first name, last name and vehicle type.
+     * The names match from the start (typing "B" finds Bob and Barbara); the vehicle type
+     * must match exactly. A blank value is ignored, so it does not limit the search.
+     * Case does not matter with MySQL's default collation.
+     *
+     * @param firstName   start of the customer first name, or blank
+     * @param lastName    start of the customer last name, or blank
+     * @param vehicleType Car, Truck, Electric or Van, or blank for any
+     * @return list of matching rentals
+     */
+    public ArrayList<VehicleRentalTrackerData> selectAllByCriteria(String firstName, String lastName, String vehicleType) {
+        ArrayList<VehicleRentalTrackerData> rentals = new ArrayList<>();
+
+        // Build the WHERE clause from only the boxes that were filled in. The values are never
+        // added to the SQL text, only passed as ? parameters, so this is safe from SQL injection.
+        StringBuilder sql = new StringBuilder("SELECT * FROM vehiclerentaltrackerdata WHERE 1=1");
+        List<String> parameters = new ArrayList<>();
+
+        if (firstName != null && !firstName.isBlank()) {
+            sql.append(" AND custFName LIKE ? ESCAPE '!'");
+            parameters.add(escapeLike(firstName.trim()) + "%");
+        }
+        if (lastName != null && !lastName.isBlank()) {
+            sql.append(" AND custLName LIKE ? ESCAPE '!'");
+            parameters.add(escapeLike(lastName.trim()) + "%");
+        }
+        if (vehicleType != null && !vehicleType.isBlank()) {
+            sql.append(" AND vehicleType = ?");
+            parameters.add(vehicleType.trim());
+        }
+        sql.append(" ORDER BY custLName, custFName, rentDate");
+
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < parameters.size(); i++) {
+                ps.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rentals = loadList(rs);
+            }
+        } catch (SQLException e) {
+            logger.error("Error selecting rentals by search criteria", e);
+        }
+        return rentals;
+    }
+
+    /**
+     * Make a typed % or _ match itself instead of acting as a LIKE wildcard.
+     * The escape character used in the SQL above is !
+     */
+    private String escapeLike(String text) {
+        return text.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
 
     /**
      * Convert each row of result set into a VehicleRentalTrackerData object

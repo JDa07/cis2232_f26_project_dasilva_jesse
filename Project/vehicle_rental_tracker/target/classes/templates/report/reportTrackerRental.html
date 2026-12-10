@@ -1,74 +1,126 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:include="fragments/head :: headerFragment">
-    <title id="pageTitle">Rental Information</title>
+    <title id="pageTitle">Rental Income</title>
 </head>
 <body>
-<!--/*@thymesVar id="rentals" type="java.util.List<ca.hccis.tracker.entity.VehicleRentalTrackerData>"*/-->
+<!--/*@thymesVar id="incomeByType" type="java.util.Map<java.lang.String,java.lang.Double>"*/-->
+<!--/*@thymesVar id="countByType" type="java.util.Map<java.lang.String,java.lang.Integer>"*/-->
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 
 <div class="container">
-    <h2 class="title is-2">Rental Information</h2>
+    <h2 class="title is-2">Rental Income by Vehicle Type</h2>
 
-    <p th:if="${#lists.isEmpty(rentals)}">No rentals to display.</p>
+    <!-- FILTER -->
+    <form th:action="@{/report/tracker/rental}" method="get" style="margin-bottom: 1rem;">
+        <div class="field is-grouped is-align-items-flex-end">
+            <div class="control">
+                <label class="label" for="type">Vehicle type</label>
+                <div class="select">
+                    <select id="type" name="type">
+                        <option value="All" th:selected="${selectedType == 'All'}">All types</option>
+                        <option value="Car" th:selected="${selectedType == 'Car'}">Car</option>
+                        <option value="Truck" th:selected="${selectedType == 'Truck'}">Truck</option>
+                        <option value="Electric" th:selected="${selectedType == 'Electric'}">Electric</option>
+                        <option value="Van" th:selected="${selectedType == 'Van'}">Van</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control">
+                <label class="label" for="period">Period</label>
+                <div class="select">
+                    <select id="period" name="period">
+                        <option value="weekly" th:selected="${selectedPeriod == 'weekly'}">Weekly (last 7 days)</option>
+                        <option value="monthly" th:selected="${selectedPeriod == 'monthly'}">Monthly (last month)</option>
+                        <option value="yearly" th:selected="${selectedPeriod == 'yearly'}">Yearly (last year)</option>
+                        <option value="all" th:selected="${selectedPeriod == 'all'}">All time</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control">
+                <input class="button is-link" type="submit" value="Apply filter">
+            </div>
+            <div class="control">
+                <a class="button is-light" th:href="@{/report/tracker/rental}">Reset</a>
+            </div>
+        </div>
+    </form>
 
-    <div th:unless="${#lists.isEmpty(rentals)}" style="width:800px; max-width:100%; height:400px;">
-        <canvas id="rentalChart"></canvas>
+    <p th:if="${windowStart != null}">Showing rentals dated from <strong th:text="${windowStart}"></strong>
+        to <strong th:text="${windowEnd}"></strong>.</p>
+    <p th:if="${windowStart == null}">Showing <strong>all</strong> rentals, whatever their date.</p>
+
+    <p class="error" th:if="${skipped > 0}"
+       th:text="${skipped} + ' rental(s) with an invalid date were left out of this report.'"></p>
+
+    <p style="margin-top: 1rem;" th:if="${totalCount == 0}">No rentals found in this period for the selected vehicle type.</p>
+
+    <div th:unless="${totalCount == 0}" style="margin-top: 1rem;">
+        <div style="width:800px; max-width:100%; height:400px;">
+            <canvas id="incomeChart"></canvas>
+        </div>
+
+        <!-- TABLE -->
+        <table class="tableStyles" style="margin-top: 1.5rem;">
+            <thead>
+            <tr>
+                <th>Vehicle type</th>
+                <th>Rentals</th>
+                <th>Total income ($)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${incomeByType}">
+                <td th:text="${entry.key}"></td>
+                <td th:text="${countByType.get(entry.key)}"></td>
+                <td th:text="${#numbers.formatDecimal(entry.value, 1, 2)}"></td>
+            </tr>
+            <tr>
+                <td><strong>All shown</strong></td>
+                <td><strong th:text="${totalCount}"></strong></td>
+                <td><strong th:text="${#numbers.formatDecimal(totalIncome, 1, 2)}"></strong></td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 
 <script th:inline="javascript">
     /*<![CDATA[*/
-    const rentalData = /*[[${rentals}]]*/ [];
-    const rentals = rentalData || [];
+    const incomeByType = /*[[${incomeByType}]]*/ {};
+    const selectedType = /*[[${selectedType}]]*/ 'All';
+    const windowLabel = /*[[${windowLabel}]]*/ 'Last month';
     /*]]>*/
 
-    const chartCanvas = document.getElementById('rentalChart');
+    const incomeCanvas = document.getElementById('incomeChart');
 
-    // The canvas only exists when there is at least one rental
-    if (chartCanvas) {
-        // One bar group per rental, labelled with the customer's name and the rental date
-        const labels = rentals.map(item => item.custFName + ' ' + item.custLName + ' (' + item.rentDate + ')');
-        const rentalDays = rentals.map(item => item.rentalTimeDays);
-        const saleTotals = rentals.map(item => item.saleTotal);
+    // The canvas only exists when there is at least one rental in the window
+    if (incomeCanvas) {
+        const colours = {Car: '#b6042a', Truck: '#7d0420', Electric: '#e07a8c', Van: '#555555'};
+        const labels = Object.keys(incomeByType);       // already sorted highest income first
+        const totals = Object.values(incomeByType);
+        const typeText = selectedType === 'All' ? 'all vehicle types' : selectedType;
 
         // Chart.js is already loaded by fragments/head
-        new Chart(chartCanvas, {
+        new Chart(incomeCanvas, {
             type: 'bar',
             data: {
                 labels: labels,
-                datasets: [
-                    {
-                        label: 'Rental Days',
-                        data: rentalDays,
-                        backgroundColor: '#b6042a',
-                        yAxisID: 'yDays'
-                    },
-                    {
-                        label: 'Sale Total ($)',
-                        data: saleTotals,
-                        backgroundColor: '#7d0420',
-                        yAxisID: 'yTotal'
-                    }
-                ]
+                datasets: [{
+                    label: 'Total Income ($)',
+                    data: totals,
+                    backgroundColor: labels.map(t => colours[t] || '#b6042a')
+                }]
             },
             options: {
                 maintainAspectRatio: false,
+                plugins: {
+                    legend: {display: false},
+                    title: {display: true, text: windowLabel + ': income for ' + typeText}
+                },
                 scales: {
-                    // days and dollars are on very different scales, so each gets its own axis
-                    yDays: {
-                        type: 'linear',
-                        position: 'left',
-                        beginAtZero: true,
-                        title: { display: true, text: 'Days' }
-                    },
-                    yTotal: {
-                        type: 'linear',
-                        position: 'right',
-                        beginAtZero: true,
-                        title: { display: true, text: 'Sale Total ($)' },
-                        grid: { drawOnChartArea: false }
-                    }
+                    x: {title: {display: true, text: 'Vehicle type'}},
+                    y: {beginAtZero: true, title: {display: true, text: 'Income ($)'}}
                 }
             }
         });
