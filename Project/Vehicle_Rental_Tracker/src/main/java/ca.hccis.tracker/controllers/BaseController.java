@@ -6,6 +6,8 @@ import ca.hccis.tracker.repositories.RentalRepository;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -21,6 +23,9 @@ import java.util.Optional;
 public class BaseController {
 
     private static final Logger logger = LoggerFactory.getLogger(BaseController.class);
+
+    private static final List<String> VEHICLE_TYPES = List.of("Car", "Truck", "Electric", "Van");
+    private static final List<String> ROW_LIMITS = List.of("10", "25", "50", "100", "all");
 
     private final RentalRepository repository;
 
@@ -47,13 +52,49 @@ public class BaseController {
     }
 
     /**
-     * List all rentals
+     * List rentals, with search by first name, last name and vehicle type, and a limit on the rows shown.
+     * The names match from the start (B finds Bob and Barbara). A blank box does not limit the search.
      */
     @RequestMapping({"/vehiclerentaltracker", "/vehiclerentaltracker/list"})
-    public String list(Model model){
-        logger.info("Listing all rentals");
-        model.addAttribute("rentals", repository.findAll());
+    public String list(@RequestParam(defaultValue = "") String firstName,
+                       @RequestParam(defaultValue = "") String lastName,
+                       @RequestParam(defaultValue = "") String vehicleType,
+                       @RequestParam(defaultValue = "25") String limit,
+                       Model model){
+        logger.info("Listing rentals: first='{}' last='{}' type='{}' limit={}", firstName, lastName, vehicleType, limit);
+
+        firstName = firstName.trim();
+        lastName = lastName.trim();
+        vehicleType = vehicleType.trim();
+
+        // Ignore values we do not know (for example if the address was edited by hand)
+        if (!vehicleType.isEmpty() && !VEHICLE_TYPES.contains(vehicleType)) {
+            vehicleType = "";
+        }
+        if (!ROW_LIMITS.contains(limit)) {
+            limit = "25";
+        }
+
+        String firstPattern = escapeLike(firstName) + "%";
+        String lastPattern = escapeLike(lastName) + "%";
+
+        Pageable pageable = limit.equals("all") ? Pageable.unpaged() : PageRequest.of(0, Integer.parseInt(limit));
+
+        List<VehicleRentalTrackerData> rentals = repository.search(firstPattern, lastPattern, vehicleType, pageable);
+        long totalMatches = repository.countSearch(firstPattern, lastPattern, vehicleType);
+
+        model.addAttribute("rentals", rentals);
+        model.addAttribute("totalMatches", totalMatches);
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+        model.addAttribute("vehicleType", vehicleType);
+        model.addAttribute("limit", limit);
         return "rentals/list";
+    }
+
+    /** Make a typed % or _ match itself instead of acting as a LIKE wildcard (the escape character is !) */
+    private String escapeLike(String text) {
+        return text.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 
     /**

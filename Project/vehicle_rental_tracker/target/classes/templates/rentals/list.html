@@ -4,7 +4,6 @@
     <title id="pageTitle">Rentals</title>
 </head>
 <body>
-<!--/*@thymesVar id="rentals" type="java.util.List<ca.hccis.tracker.entity.VehicleRentalTrackerData>"*/-->
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 
 <div class="container">
@@ -14,7 +13,61 @@
         <a class="button is-link" th:href="@{/vehiclerentaltracker/add}">Add rental</a>
     </div>
 
-    <p th:if="${#lists.isEmpty(rentals)}">No rentals yet.</p>
+    <!-- SEARCH AND ROW LIMIT -->
+    <form th:action="@{/vehiclerentaltracker}" method="get" style="margin-bottom: 1rem;">
+        <div class="field is-grouped is-align-items-flex-end">
+            <div class="control">
+                <label class="label" for="firstName">First name</label>
+                <input class="input" type="text" id="firstName" name="firstName" th:value="${firstName}"
+                       placeholder="e.g. B or Bob" maxlength="50">
+            </div>
+            <div class="control">
+                <label class="label" for="lastName">Last name</label>
+                <input class="input" type="text" id="lastName" name="lastName" th:value="${lastName}"
+                       placeholder="e.g. S or Smith" maxlength="50">
+            </div>
+            <div class="control">
+                <label class="label" for="vehicleType">Vehicle type</label>
+                <div class="select">
+                    <select id="vehicleType" name="vehicleType">
+                        <option value="" th:selected="${vehicleType == ''}">Any type</option>
+                        <option value="Car" th:selected="${vehicleType == 'Car'}">Car</option>
+                        <option value="Truck" th:selected="${vehicleType == 'Truck'}">Truck</option>
+                        <option value="Electric" th:selected="${vehicleType == 'Electric'}">Electric</option>
+                        <option value="Van" th:selected="${vehicleType == 'Van'}">Van</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control">
+                <label class="label" for="limit">Rows to show</label>
+                <div class="select">
+                    <select id="limit" name="limit">
+                        <option value="10" th:selected="${limit == '10'}">10</option>
+                        <option value="25" th:selected="${limit == '25'}">25</option>
+                        <option value="50" th:selected="${limit == '50'}">50</option>
+                        <option value="100" th:selected="${limit == '100'}">100</option>
+                        <option value="all" th:selected="${limit == 'all'}">All</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control">
+                <input class="button is-link" type="submit" value="Search">
+            </div>
+            <div class="control">
+                <a class="button is-light" th:href="@{/vehiclerentaltracker}">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    <p th:if="${#lists.isEmpty(rentals)}">No rentals found.</p>
+
+    <p th:unless="${#lists.isEmpty(rentals)}">
+        Showing <strong th:text="${#lists.size(rentals)}"></strong>
+        of <strong th:text="${totalMatches}"></strong> matching rental(s)
+        <span th:if="${#lists.size(rentals) < totalMatches}">
+            (choose a higher number in Rows to show to see more)
+        </span>
+    </p>
 
     <!-- READ -->
     <table class="tableStyles" th:unless="${#lists.isEmpty(rentals)}">
@@ -44,7 +97,7 @@
             <td th:text="${rental.rentalTimeDays}"></td>
             <td th:text="${#numbers.formatDecimal(rental.saleTotal, 1, 2)}"></td>
             <td>
-                <!-- UPDATE: matches @RequestMapping("/vehiclerentaltracker/edit") in BaseController -->
+                <!-- UPDATE -->
                 <a class="button is-small is-light" th:href="@{/vehiclerentaltracker/edit(id=${rental.saleID})}">Edit</a>
 
                 <!-- DELETE: POST, so it must be a form -->

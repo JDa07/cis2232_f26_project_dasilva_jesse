@@ -19,14 +19,13 @@
     <div class="navbar-menu">
         <div class="navbar-end">
 
-            <a th:href="@{/vehiclerentaltracker/list}" class="accent navbar-link is-arrowless">Rentals</a>
-            <a th:href="@{/lookup}" class="accent navbar-link is-arrowless">Vehicle Lookup</a>
+            <a th:href="@{/vehiclerentaltracker/list}" class="accent navbar-link is-arrowless">Search Rentals</a>
+            <a th:href="@{/lookup}" class="accent navbar-link is-arrowless">Vehicle Model Lookup</a>
 
             <div class="navbar-item has-dropdown is-hoverable">
                 <a th:href="@{/}" class="accent navbar-link">Reports</a>
                 <div class="accent-background navbar-dropdown">
-                    <a th:href="@{/report/tracker/name}" class="accent navbar-item">By Customer Name</a>
-                    <a th:href="@{/report/tracker/rental}" class="accent navbar-item">Rental Information</a>
+                    <a th:href="@{/report/tracker/rental}" class="accent navbar-item">Rental Income Report</a>
                 </div>
             </div>
         </div>
