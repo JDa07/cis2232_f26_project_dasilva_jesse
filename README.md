@@ -69,23 +69,14 @@ The calculation goes as followed:
 
 Reports are available from the **Reports** menu in the navigation bar, or at `/report`.
 
-### Rentals by Customer Name
-**URL:** `/report/tracker/name`
 
-Search rentals by customer name.
-
-- **Input:** customer first name and last name
-- **Output:** a table with sale ID, rental date, customer name, address, vehicle type, vehicle colour, rental length in days and sale total
-- **No matches:** a message says no records were found under that name
-- **File output:** each time the report runs, the results are also written to a file named `customerNameReport`
-- **How it works:** `ReportController` takes the form input and calls `VehicleRentalTrackerBO`, which asks `VehicleRentalTrackerDAO` for the matching rows. The DAO uses a prepared statement on the `custFName` and `custLName` columns.
 
 ### Rentals Information
 **URL:** `/report/tracker/list`
 
-Lists all rentals. Allows CRUD operations (Add, Edit, Delete)
+Lists all rentals. Allows CRUD operations (Add, Edit, Delete). Also adds ability to search by first name, last name, and vehicle type.
 
-### Rentals Information (Chart)
+### Rental Income Report(Chart)
 **URL:** `/report/tracker/rental`
 
 Shows graph of all rental orders, ordered by cost (descending)
